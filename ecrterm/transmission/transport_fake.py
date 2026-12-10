@@ -73,10 +73,25 @@ class FakeTransport(Transport):
             date_day='0101',
         )
 
+    def _end_of_day_status_information(self):
+        turnover = bytes.fromhex('{:012d}'.format(self.amount))
+        number = 0 if self.amount == 0 else 1
+        card_totals = bytes([number]) + turnover
+        first_receipt = min(1, int(self.receipt))
+        totals = (
+            bytes.fromhex('{:04d}'.format(first_receipt)) +
+            bytes.fromhex(self.receipt) +
+            card_totals +
+            (bytes(7) * 6)
+        )
+        packet = self._status_information()
+        packet.totals = totals
+        return packet
+
     def _responses_for(self, packet):
         if isinstance(packet, EndOfDay):
             return [
-                self._status_information(),
+                self._end_of_day_status_information(),
                 PrintLine(attribute=0, text='FAKE TERMINAL END OF DAY'),
                 PrintLine(attribute=0, text='TOTAL EUR %.2f' % (
                     self.amount / 100.0)),
