@@ -3,9 +3,6 @@
     CRC Funktionen
 
 """
-from six.moves import range
-
-
 def build_codetable(poly):
     """
     Builds an ascii codetable for a polynome to be used by a crc

@@ -44,8 +44,8 @@ def detect_pt_serial(device='/dev/ttyUSB0', timeout=2, silent=True, ecr=None):
         try:
             if not errors:
                 if isinstance(e.last.completion, Completion):
-                    return e.last.completion.fixed_values.get(
-                        'sw-version', True) or True
+                    return e.last.completion.get(
+                        'sw_version', True) or True
                 return True
             return False
         finally:

@@ -16,10 +16,12 @@ from ecrterm.exceptions import (
 from ecrterm.packets.base_packets import (
     Authorisation, CloseCardSession, Completion, DisplayText, EndOfDay, Packet,
     PrintLine, ReadCard, Registration, ResetTerminal, StatusEnquiry,
-    StatusInformation, WriteFiles, PreAuthorisation, PartialCancellation, LogOff, Reversal, AbortCommand)
+    StatusInformation, WriteFiles, PreAuthorisation, PartialCancellation,
+    LogOff, Reversal, AbortCommand, ReservationBooking, ReservationRequest)
 from ecrterm.packets.types import ConfigByte
 from ecrterm.transmission._transmission import Transmission
 from ecrterm.transmission.signals import ACK, DLE, ETX, NAK, STX, TRANSMIT_OK
+from ecrterm.transmission.transport_fake import FakeTransport
 from ecrterm.transmission.transport_serial import SerialTransport
 from ecrterm.transmission.transport_socket import SocketTransport
 from ecrterm.utils import detect_pt_serial, is_stringlike
@@ -110,11 +112,19 @@ class ECR(object):
 
         Pass `socket://` prefixed IP address and port for TCP/IP
         transport: `socket://192.168.1.163:20007`
+
+        Pass `fake://terminal` to use a built-in terminal simulator.
+        The optional query parameters `tid`, `receipt`, `amount`,
+        `status` and `version` customize its responses.
         """
         if device.startswith('/') or device.startswith('COM'):
             self.transport = SerialTransport(device)
         elif device.startswith('socket://'):
             self.transport = SocketTransport(uri=device)
+        elif device.startswith('fake://'):
+            self.transport = FakeTransport(uri=device)
+        else:
+            raise ValueError('Unsupported device URI: %s' % device)
 
         self.daylog = []
         self.daylog_template = ''
@@ -221,7 +231,7 @@ class ECR(object):
         for entry in self.transmitter.last_history:
             inc, packet = entry
             if inc and isinstance(packet, PrintLine):
-                printout += [packet.fixed_values['text']]
+                printout += [packet.text]
         return printout
 
     def payment(self, amount_cent=50, listener=None):

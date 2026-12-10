@@ -491,13 +491,13 @@ class ReadCard(Packet):
     ]
 
 
-class CloseCardSession(CommandAPDU):
+class CloseCardSession(Packet):
     CMD_CLASS = 0x06
     CMD_INSTR = 0xC5
     wait_for_completion = False
 
 
-class ResetTerminal(CommandAPDU):
+class ResetTerminal(Packet):
     """
     06 18
     works.
