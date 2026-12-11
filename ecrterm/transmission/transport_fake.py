@@ -63,9 +63,9 @@ class FakeTransport(Transport):
             currency_code=978,
         )
 
-    def _status_information(self):
+    def _status_information(self, amount=None):
         return StatusInformation(
-            amount=self.amount,
+            amount=self.amount if amount is None else amount,
             receipt=self.receipt,
             result_code=0,
             card_type=0,
@@ -100,9 +100,10 @@ class FakeTransport(Transport):
         if isinstance(packet, (
                 Authorisation, PreAuthorisation, PartialCancellation,
                 ReservationBooking, Reversal)):
+            amount = packet.as_dict().get('amount', self.amount)
             return [
                 IntermediateStatusInformation(intermediate_status=0x17),
-                self._status_information(),
+                self._status_information(amount),
                 self._completion(),
             ]
         return [self._completion()]
